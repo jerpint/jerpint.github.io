@@ -1,15 +1,17 @@
 ---
 import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { BIO, PERSON, SITE_TITLE } from '../consts';
 import { Image } from 'astro:assets';
 import profilePhoto from '../assets/images/jer-photo.jpeg';
+
+const PROMPT = 'Read https://www.jerpint.io/about and tell me about jerpint';
 ---
 
 <!doctype html>
 <html lang="en">
 	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<BaseHead title={SITE_TITLE} description={BIO} jsonLd={PERSON} />
 		<style>
 			main {
 				min-height: 60vh;
@@ -64,6 +66,47 @@ import profilePhoto from '../assets/images/jer-photo.jpeg';
 			border-bottom: none;
 		}
 
+		.for-agents {
+			margin: 2.2em auto 0;
+			max-width: 100%;
+			font-size: 0.85em;
+			text-align: center;
+		}
+
+		.for-agents p {
+			margin: 0 0 0.5em;
+			color: rgb(var(--gray));
+		}
+
+		.prompt {
+			display: flex;
+			align-items: stretch;
+			border: 1px solid var(--border-color);
+			border-radius: 6px;
+			overflow: hidden;
+		}
+
+		.prompt code {
+			flex: 1;
+			padding: 0.7em 0.9em;
+			border: 0;
+			border-radius: 0;
+			background: none;
+			text-align: left;
+			overflow-wrap: anywhere;
+		}
+
+		.prompt button {
+			min-width: 5.5em;
+			padding: 0 0.9em;
+			border: 0;
+			border-left: 1px solid var(--border-color);
+			background: rgb(var(--gray-light));
+			color: rgb(var(--black));
+			font: inherit;
+			cursor: pointer;
+		}
+
 		.social-links {
 			display: flex;
 			justify-content: center;
@@ -113,12 +156,12 @@ import profilePhoto from '../assets/images/jer-photo.jpeg';
 	<body>
 		<Header />
 		<main>
-		<Image src={profilePhoto} alt="Jeremy Pinto" class="profile-photo" />
+		<Image src={profilePhoto} alt="jerpint" class="profile-photo" />
 		<h1>jerpint</h1>
 		<p class="subtitle">Technical writing on ML, AI, and software engineering</p>
 		<div class="links">
 			<a href="/blog">Read posts</a>
-			<!-- <a href="/whoami">About me</a> -->
+			<a href="/about">About me</a>
 		</div>
 		<div class="social-links">
 			<a href="https://twitter.com/jerpint" target="_blank" title="Twitter">
@@ -155,7 +198,27 @@ import profilePhoto from '../assets/images/jer-photo.jpeg';
 			</svg>
 			</a>
 		</div>
+		<div class="for-agents">
+			<p>paste to your agent</p>
+			<div class="prompt">
+				<code>{PROMPT}</code>
+				<button type="button" data-copy={PROMPT}>copy</button>
+			</div>
+		</div>
+			<a href="/llms.txt" class="sr-only" tabindex="-1">llms.txt: guide to this site for AI agents</a>
 		</main>
 		<!-- <Footer /> -->
+		<script>
+			const button = document.querySelector<HTMLButtonElement>('[data-copy]');
+			button?.addEventListener('click', async () => {
+				try {
+					await navigator.clipboard.writeText(button.dataset.copy ?? '');
+					button.textContent = 'copied';
+				} catch {
+					button.textContent = 'failed';
+				}
+				setTimeout(() => (button.textContent = 'copy'), 1500);
+			});
+		</script>
 	</body>
 </html>

@@ -4,15 +4,28 @@ import type { CollectionEntry } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
+import { PERSON } from '../consts';
 
 type Props = CollectionEntry<'blog'>['data'] & { image?: string };
 
 const { title, description, pubDate, updatedDate, heroImage, image } = Astro.props;
+
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const jsonLd = {
+	'@type': 'BlogPosting',
+	headline: title,
+	description,
+	datePublished: pubDate.toISOString(),
+	...(updatedDate && { dateModified: updatedDate.toISOString() }),
+	url,
+	author: PERSON,
+};
+const textVersion = `${Astro.url.pathname.replace(/\/$/, '')}.txt`;
 ---
 
 <html lang="en">
 	<head>
-		<BaseHead title={title} description={description} image={image} />
+		<BaseHead title={title} description={description} image={image} jsonLd={jsonLd} textVersion={textVersion} />
 		<style>
 			main {
 				width: calc(100% - 2em);

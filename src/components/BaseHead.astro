@@ -10,11 +10,13 @@ interface Props {
 	title: string;
 	description: string;
 	image?: string;
+	jsonLd?: Record<string, unknown>;
+	textVersion?: string;
 }
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
-const { title, description, image = FallbackImage } = Astro.props;
+const { title, description, image = FallbackImage, jsonLd, textVersion } = Astro.props;
 ---
 
 <!-- Global Metadata -->
@@ -28,6 +30,9 @@ const { title, description, image = FallbackImage } = Astro.props;
 	title={SITE_TITLE}
 	href={new URL('rss.xml', Astro.site)}
 />
+<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt" />
+{textVersion && <link rel="alternate" type="text/plain" title="Text version" href={textVersion} />}
+{jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', ...jsonLd }).replace(/</g, '\\u003c')} />}
 <meta name="generator" content={Astro.generator} />
 
 <!-- Using system monospace fonts - no preloads needed -->
